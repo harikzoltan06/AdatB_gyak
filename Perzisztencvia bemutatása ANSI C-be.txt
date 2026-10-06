@@ -1,0 +1,35 @@
+Perzisztencvia bemutatása ANSI C-ben.
+A lényeg hogy a létrehozott adat a program futása után is megmarad.
+
+A programom mukodese:
+Letrehoztok egy mentes.txt fájlt megnyitom irasra
+10 szer beleirja a "Hello World"-ot
+lezarja a fájlt
+es az adat a futas utan is bennmarad a fajlba
+
+Kod:
+using System;
+using System.IO;
+
+internal class Program
+{
+    static void Main(string[] args)
+    {
+        StreamWriter sw = new StreamWriter("mentes.txt");
+
+        for (int i = 0; i < 10; i++)
+        {
+            sw.WriteLine("Hello World!");
+        }
+
+        sw.Close();
+    }
+}
+
+Magyarazat:
+kell System.IO hiszen fajkezelesre szukseges.
+Main fuggvegybe:
+Streamwriter sw letrehozzuk es peldanyositjuk azaz letrehozzuk a mentes.txt fájlt es megnyitjuk.
+aztán for ciklusba 10 szer sw.WriteLine-al beleirjuk a "Hello World"-ot aztán bezarjuk a fájlt.
+
+A perzisztencia ott jeleneik meg hogy létrejön a mentes.txt fajl, amelyben az altalunk irt adatok szerepelnek.
