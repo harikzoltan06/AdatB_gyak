@@ -1,0 +1,18 @@
+1.
+π cim, ar (σ mufaj = 'Horror' (konyv))
+2.
+π cim, nev (konyv ⨝ konyv.szerzo = szerzo.szkod szerzo)
+3.
+π cim (σ nemzetiseg = 'brit' (konyv ⨝ konyv.szerzo = szerzo.szkod szerzo))
+4.
+γ count(kkod) -> darab (σ mufaj = 'Fantasy' (konyv))
+5.
+π cim, ar (σ ar = minimum (konyv))
+6.
+konyv - π k1.kkod, k1.cim, k1.ar, k1.mufaj, k1.szerzo (σ k1.ar < k2.ar (ρ k1 (konyv) × ρ k2 (konyv)))
+7.
+π cim, ar (σ ar > 2000 (konyv))	
+8.
+γ mufaj; avg(ar) -> atlagar (konyv)
+9.
+γ nev; sum(ar) -> osszeg (konyv ⨝ konyv.szerzo = szerzo.szkod szerzo)
