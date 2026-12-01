@@ -1,0 +1,126 @@
+-- =============================================================
+-- Mozi jegyfoglaló adatbázis – SQL export (Oracle / Oracle APEX)
+-- Futtatás: APEX > SQL Workshop > SQL Scripts > Upload/Create > Run
+-- =============================================================
+
+-- regi tablak torlese elso futtataskor ha lenne
+DROP TABLE jegy CASCADE CONSTRAINTS;
+DROP TABLE vetites CASCADE CONSTRAINTS;
+DROP TABLE nezo CASCADE CONSTRAINTS;
+DROP TABLE terem CASCADE CONSTRAINTS;
+DROP TABLE film CASCADE CONSTRAINTS;
+
+-- ---------- Táblák ----------
+CREATE TABLE film (
+  film_id        NUMBER(6)      CONSTRAINT film_pk PRIMARY KEY,
+  cim            VARCHAR2(100)  NOT NULL,
+  mufaj          VARCHAR2(30)   NOT NULL,
+  hossz_perc     NUMBER(3)      NOT NULL CONSTRAINT film_hossz_ck CHECK (hossz_perc > 0),
+  korhatar       NUMBER(2)      DEFAULT 0 NOT NULL
+                 CONSTRAINT film_korhatar_ck CHECK (korhsatar IN (0, 6, 12, 16, 18)),
+  megjelenes_ev  NUMBER(4)
+);
+
+CREATE TABLE terem (
+  terem_id   NUMBER(4)     CONSTRAINT terem_pk PRIMARY KEY,
+  terem_nev  VARCHAR2(40)  NOT NULL CONSTRAINT terem_nev_uq UNIQUE,
+  ferohely   NUMBER(4)     NOT NULL CONSTRAINT terem_ferohely_ck CHECK (ferohely > 0),
+  tipus      VARCHAR2(10)  NOT NULL CONSTRAINT terem_tipus_ck CHECK (tipus IN ('2D', '3D', 'IMAX'))
+);
+
+CREATE TABLE vetites (
+  vetites_id  NUMBER(8)  CONSTRAINT vetites_pk PRIMARY KEY,
+  film_id     NUMBER(6)  NOT NULL CONSTRAINT vetites_film_fk REFERENCES film (film_id),
+  terem_id    NUMBER(4)  NOT NULL CONSTRAINT vetites_terem_fk REFERENCES terem (terem_id),
+  kezdes      DATE       NOT NULL,
+  alapar      NUMBER(6)  NOT NULL CONSTRAINT vetites_alapar_ck CHECK (alapar >= 0),
+  CONSTRAINT vetites_terem_ido_uq UNIQUE (terem_id, kezdes)
+);
+
+CREATE TABLE nezo (
+  nezo_id          NUMBER(8)      CONSTRAINT nezo_pk PRIMARY KEY,
+  nev              VARCHAR2(80)   NOT NULL,
+  email            VARCHAR2(100)  NOT NULL CONSTRAINT nezo_email_uq UNIQUE,
+  szuletesi_datum  DATE,
+  telefon          VARCHAR2(20)
+);
+
+CREATE TABLE jegy (
+  jegy_id         NUMBER(10)  CONSTRAINT jegy_pk PRIMARY KEY,
+  vetites_id      NUMBER(8)   NOT NULL CONSTRAINT jegy_vetites_fk REFERENCES vetites (vetites_id),
+  nezo_id         NUMBER(8)   NOT NULL CONSTRAINT jegy_nezo_fk REFERENCES nezo (nezo_id),
+  sor             NUMBER(3)   NOT NULL,
+  szek            NUMBER(3)   NOT NULL,
+  ar              NUMBER(6)   NOT NULL CONSTRAINT jegy_ar_ck CHECK (ar >= 0),
+  vasarlas_ideje  DATE        DEFAULT SYSDATE NOT NULL,
+  CONSTRAINT jegy_hely_uq UNIQUE (vetites_id, sor, szek)
+);
+
+-- ---------- Adatok ----------
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (1, 'Dűne: Második rész', 'sci-fi', 166, 12, 2024);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (2, 'Oppenheimer', 'életrajzi', 180, 16, 2023);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (3, 'Kung Fu Panda 4', 'animációs', 94, 0, 2024);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (4, 'Gladiátor II', 'akció', 148, 16, 2024);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (5, 'A vadon hercege', 'dráma', 121, 12, 2025);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (6, 'Csendes éj', 'horror', 103, 18, 2025);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (7, 'Inside Out 2', 'animációs', 96, 0, 2024);
+INSERT INTO film (film_id, cim, mufaj, hossz_perc, korhatar, megjelenes_ev) VALUES (8, 'Örökség', 'dráma', 112, 12, 2026);
+
+INSERT INTO terem (terem_id, terem_nev, ferohely, tipus) VALUES (1, 'Nagyterem', 220, 'IMAX');
+INSERT INTO terem (terem_id, terem_nev, ferohely, tipus) VALUES (2, 'Kék terem', 120, '3D');
+INSERT INTO terem (terem_id, terem_nev, ferohely, tipus) VALUES (3, 'Zöld terem', 80, '2D');
+INSERT INTO terem (terem_id, terem_nev, ferohely, tipus) VALUES (4, 'Kamaraterem', 40, '2D');
+
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (1, 1, 1, TO_DATE('2026-12-05 18:00', 'YYYY-MM-DD HH24:MI'), 3490);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (2, 1, 1, TO_DATE('2026-12-05 21:15', 'YYYY-MM-DD HH24:MI'), 3490);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (3, 2, 3, TO_DATE('2026-12-05 19:00', 'YYYY-MM-DD HH24:MI'), 2490);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (4, 3, 2, TO_DATE('2026-12-06 14:00', 'YYYY-MM-DD HH24:MI'), 2790);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (5, 3, 3, TO_DATE('2026-12-06 16:30', 'YYYY-MM-DD HH24:MI'), 2290);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (6, 4, 1, TO_DATE('2026-12-06 20:00', 'YYYY-MM-DD HH24:MI'), 3490);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (7, 4, 2, TO_DATE('2026-12-07 18:30', 'YYYY-MM-DD HH24:MI'), 2990);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (8, 6, 4, TO_DATE('2026-12-07 22:00', 'YYYY-MM-DD HH24:MI'), 2190);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (9, 7, 2, TO_DATE('2026-12-08 15:00', 'YYYY-MM-DD HH24:MI'), 2790);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (10, 5, 3, TO_DATE('2026-12-08 18:00', 'YYYY-MM-DD HH24:MI'), 2290);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (11, 8, 4, TO_DATE('2026-12-09 19:30', 'YYYY-MM-DD HH24:MI'), 1990);
+INSERT INTO vetites (vetites_id, film_id, terem_id, kezdes, alapar) VALUES (12, 2, 1, TO_DATE('2026-12-09 20:00', 'YYYY-MM-DD HH24:MI'), 3490);
+
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (1, 'Kovács Anna', 'kovacs.anna@example.hu', TO_DATE('2001-03-14', 'YYYY-MM-DD'), '+36301112233');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (2, 'Nagy Péter', 'nagy.peter@example.hu', TO_DATE('1998-07-22', 'YYYY-MM-DD'), '+36204445566');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (3, 'Szabó Eszter', 'szabo.eszter@example.hu', TO_DATE('2004-11-02', 'YYYY-MM-DD'), NULL);
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (4, 'Tóth Bence', 'toth.bence@example.hu', TO_DATE('2009-05-30', 'YYYY-MM-DD'), '+36707778899');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (5, 'Horváth Lilla', 'horvath.lilla@example.hu', TO_DATE('1995-01-09', 'YYYY-MM-DD'), '+36309990011');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (6, 'Varga Máté', 'varga.mate@example.hu', TO_DATE('2002-09-17', 'YYYY-MM-DD'), NULL);
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (7, 'Kiss Dóra', 'kiss.dora@example.hu', TO_DATE('1987-12-03', 'YYYY-MM-DD'), '+36201231234');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (8, 'Molnár Gergő', 'molnar.gergo@example.hu', TO_DATE('2003-04-25', 'YYYY-MM-DD'), '+36705556677');
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (9, 'Farkas Zsófia', 'farkas.zsofia@example.hu', TO_DATE('1999-08-11', 'YYYY-MM-DD'), NULL);
+INSERT INTO nezo (nezo_id, nev, email, szuletesi_datum, telefon) VALUES (10, 'Balogh Ádám', 'balogh.adam@example.hu', TO_DATE('2006-02-28', 'YYYY-MM-DD'), '+36304443322');
+
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (1, 1, 1, 5, 4, 3490, TO_DATE('2026-12-01 18:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (2, 1, 1, 5, 5, 3490, TO_DATE('2026-12-04 21:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (3, 6, 1, 5, 2, 3490, TO_DATE('2026-12-04 08:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (4, 3, 1, 6, 8, 2490, TO_DATE('2026-12-04 11:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (5, 1, 2, 7, 8, 3490, TO_DATE('2026-12-04 21:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (6, 12, 2, 4, 2, 3490, TO_DATE('2026-12-05 08:17', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (7, 12, 2, 4, 3, 3490, TO_DATE('2026-12-08 16:17', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (8, 4, 3, 5, 8, 2290, TO_DATE('2026-12-04 16:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (9, 4, 3, 5, 9, 2290, TO_DATE('2026-12-03 16:17', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (10, 9, 3, 3, 5, 2290, TO_DATE('2026-12-05 09:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (11, 4, 4, 7, 2, 2290, TO_DATE('2026-12-04 15:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (12, 7, 4, 9, 7, 2490, TO_DATE('2026-12-03 17:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (13, 2, 5, 5, 6, 3490, TO_DATE('2026-12-03 20:17', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (14, 2, 5, 5, 7, 3490, TO_DATE('2026-12-03 09:32', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (15, 10, 5, 7, 9, 2290, TO_DATE('2026-12-05 19:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (16, 8, 6, 5, 3, 2190, TO_DATE('2026-12-06 16:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (17, 8, 6, 5, 4, 2190, TO_DATE('2026-12-05 20:32', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (18, 6, 6, 4, 9, 3490, TO_DATE('2026-12-02 08:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (19, 10, 7, 9, 10, 2290, TO_DATE('2026-12-05 13:32', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (20, 10, 7, 9, 11, 2290, TO_DATE('2026-12-04 17:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (21, 11, 7, 3, 3, 1990, TO_DATE('2026-12-06 15:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (22, 1, 8, 3, 6, 3490, TO_DATE('2026-12-01 12:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (23, 6, 8, 8, 7, 3490, TO_DATE('2026-12-05 15:32', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (24, 6, 8, 8, 8, 3490, TO_DATE('2026-12-04 17:05', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (25, 3, 9, 6, 2, 2490, TO_DATE('2026-12-03 20:32', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (26, 12, 9, 4, 5, 3490, TO_DATE('2026-12-05 14:48', 'YYYY-MM-DD HH24:MI'));
+INSERT INTO jegy (jegy_id, vetites_id, nezo_id, sor, szek, ar, vasarlas_ideje) VALUES (27, 12, 1, 3, 4, 3490, TO_DATE('2026-12-05 14:32', 'YYYY-MM-DD HH24:MI'));
+
+COMMIT;

@@ -1,0 +1,81 @@
+Relacios algebra:
+
+-- 1. A 16 éves vagy magasabb korhatárú filmek címe
+π cim (σ korhatar ≥ 16 (FILM))
+ 
+-- 2. Az IMAX termekben vetített filmek címe
+π cim (FILM ⨝ VETITES ⨝ σ tipus = 'IMAX' (TEREM))
+ 
+-- 3. Azon filmek címe, amelyekre Kovács Anna jegyet váltott
+π cim (σ nev = 'Kovács Anna' (NEZO) ⨝ JEGY ⨝ VETITES ⨝ FILM)
+ 
+-- 4. Azok a nézők, akik még egyetlen jegyet sem vettek
+π nev, email (NEZO ⨝ (π nezo_id (NEZO) - π nezo_id (JEGY)))
+ 
+-- 5. Filmenként az eladott jegyek száma
+γ cim; count(jegy_id) → eladott_jegy (FILM ⨝ VETITES ⨝ JEGY)
+ 
+-- 6. Azok a filmek, amelyeket IMAX és 3D teremben is vetítenek
+π cim (FILM ⨝ VETITES ⨝ σ tipus = 'IMAX' (TEREM)) ∩ π cim (FILM ⨝ VETITES ⨝ σ tipus = '3D' (TEREM))
+
+SQL:
+
+-- 1. A „Dűne: Második rész” osszes vetitese idobe rendezve
+SELECT f.cim, t.terem_nev, t.tipus,
+       TO_CHAR(v.kezdes, 'YYYY-MM-DD HH24:MI') AS kezdes, v.alapar
+FROM vetites v
+JOIN film  f ON f.film_id  = v.film_id
+JOIN terem t ON t.terem_id = v.terem_id
+WHERE f.cim = 'Dűne: Második rész'
+ORDER BY v.kezdes;
+
+-- 2. filemnkent eladott jegyek szama
+SELECT f.cim,
+       COUNT(j.jegy_id)  AS eladott_jegy,
+       NVL(SUM(j.ar), 0) AS bevetel
+FROM film f
+LEFT JOIN vetites v ON v.film_id    = f.film_id
+LEFT JOIN jegy    j ON j.vetites_id = v.vetites_id
+GROUP BY f.cim
+ORDER BY bevetel DESC, f.cim;
+
+-- 3. vetitesek telitettsege %-ban
+SELECT v.vetites_id, f.cim, t.terem_nev,
+       COUNT(j.jegy_id) AS eladott, t.ferohely,
+       ROUND(100 * COUNT(j.jegy_id) / t.ferohely, 1) AS telitettseg_szazalek
+FROM vetites v
+JOIN film  f ON f.film_id  = v.film_id
+JOIN terem t ON t.terem_id = v.terem_id
+LEFT JOIN jegy j ON j.vetites_id = v.vetites_id
+GROUP BY v.vetites_id, f.cim, t.terem_nev, t.ferohely
+ORDER BY telitettseg_szazalek DESC;
+
+-- 4. nezok akik legalabb 3 jegyet vettek
+SELECT n.nev, COUNT(*) AS jegyek_szama, SUM(j.ar) AS osszes_koltes
+FROM nezo n
+JOIN jegy j ON j.nezo_id = n.nezo_id
+GROUP BY n.nezo_id, n.nev
+HAVING COUNT(*) >= 3
+ORDER BY osszes_koltes DESC;
+
+-- 5. nezok akik nem vettek meg jegyet
+SELECT n.nev, n.email
+FROM nezo n
+WHERE NOT EXISTS (SELECT 1 FROM jegy j WHERE j.nezo_id = n.nezo_id);
+
+-- 6. IMAX terembe levo filmek ismetles nelkul
+SELECT DISTINCT f.cim
+FROM film f
+JOIN vetites v ON v.film_id  = f.film_id
+JOIN terem   t ON t.terem_id = v.terem_id
+WHERE t.tipus = 'IMAX'
+ORDER BY f.cim;
+
+-- 7. átlagosnál dargabban vett jegyek
+SELECT n.nev, f.cim, j.ar
+FROM jegy j
+JOIN nezo    n ON n.nezo_id    = j.nezo_id
+JOIN vetites v ON v.vetites_id = j.vetites_id
+JOIN film    f ON f.film_id    = v.film_id
+WHERE j.ar > (SELECT AVG(ar) FROM jegy)
+ORDER BY j.ar DESC, n.nev;
